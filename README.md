@@ -41,29 +41,67 @@ uv venv && uv pip install -e . --group dev
 ```
 
 Ohne Dateiargument fragt der Generator nach der Datei. Er sucht dazu rekursiv
-in `plaene/` und zeigt die Funde nummeriert an:
+in `plaene/` und zeigt die Funde als Menü, das sich mit den Pfeiltasten
+bedienen lässt. Unter jedem Eintrag steht gedimmt der Titel aus der Datei:
 
 ```
 $ .venv/bin/python -m bfp.cli
 
 Welche Fahrplandatei soll gebaut werden?
 
-  1  plaene/Beispiele/test.yaml
-  2  plaene/frankenbahn.yaml
-  3  plaene/vorlage.yaml
+  1. plaene/Beispiele/test.yaml
+     New York Penn - New Exmouth
+❯ 2. plaene/frankenbahn.yaml
+     Stuttgart Hbf - Heilbronn Hbf
+  3. plaene/vorlage.yaml
+     Beispiel Hbf - Muster Hbf
+  4. Eigenen Pfad eingeben…
 
-Nummer oder Pfad [plaene/Beispiele/test.yaml]: 2
-plaene/frankenbahn.pdf geschrieben — 1 Seite(n), 22 Zeile(n).
+Enter wählt · ↑/↓ navigiert · Esc bricht ab
 ```
 
-Statt einer Nummer lässt sich jeder andere Pfad eintippen, auch ausserhalb von
-`plaene/`. Enter übernimmt die vorbelegte Datei in eckigen Klammern. Der
-Ausgabepfad wird nicht abgefragt, sondern wie sonst aus dem Eingabepfad
+| Taste | Wirkung |
+|---|---|
+| `↑` `↓` | Markierung bewegen, läuft an den Enden um |
+| `Pos1` `Ende` | zum ersten bzw. letzten Eintrag |
+| `1`…`9` | Eintrag unmittelbar auswählen |
+| `Enter` | markierten Eintrag auswählen |
+| `Esc`, `Strg-C` | abbrechen |
+
+**Eigener Pfad:** Auf den letzten Eintrag navigieren und einfach losschreiben —
+der Platzhalter wird durch das Getippte ersetzt, `Enter` bestätigt. Ein
+gesonderter Schritt ist nicht nötig.
+
+```
+❯ 4. plaene/Nebenstrecken/murgtal.yaml▏
+```
+
+Die Rücktaste löscht, `Strg-C` bricht ab. Auf diesem Eintrag werden Ziffern
+getippt statt zu springen, damit Pfade mit Zahlen eingebbar sind. Zeigt der
+Pfad ins Leere, wird das gemeldet und das Menü erneut angeboten — das
+Getippte bleibt dabei stehen.
+
+Bei mehr Einträgen, als ins Terminal passen, scrollt die Liste mit und zeigt
+an, wie viele oben und unten verborgen sind.
+
+Der Ausgabepfad wird nicht abgefragt, sondern wie sonst aus dem Eingabepfad
 abgeleitet; `-o` funktioniert unverändert.
 
 Gefragt wird nur, wenn die Eingabe an einem Terminal hängt. Aus einem Skript
 oder einer Pipeline heraus bricht der Aufruf stattdessen mit einer
 Fehlermeldung ab — so hängt sich nichts auf, wo niemand antworten kann.
+
+**Rückfall:** Lässt sich das Terminal nicht in den Rohmodus schalten — etwa
+unter `TERM=dumb` oder in einer eingeschränkten Konsole —, greift statt des
+Menüs eine schlichte Zahleneingabe, bei der man die Nummer oder einen Pfad
+tippt. Der Generator bleibt damit überall bedienbar.
+
+**Farbe** wird unterdrückt, wenn `NO_COLOR` gesetzt ist, `TERM` den Wert `dumb`
+hat oder die Ausgabe nicht an einem Terminal hängt. Der markierte Eintrag ist
+dann am Caret `❯` erkennbar.
+
+Der Windows-Pfad der Tastenabfrage ist vorhanden, aber nicht selbst geprüft;
+schlägt er fehl, greift der Rückfall.
 
 Nachbau gegen das Original prüfen:
 

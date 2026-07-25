@@ -77,22 +77,22 @@ def test_leeres_verzeichnis_liefert_leere_liste(tmp_path, monkeypatch):
 
 def test_auswahl_per_nummer(projekt, monkeypatch):
     antworten(monkeypatch, "2")
-    assert cli.frage_nach_datei() == cli.fahrplandateien()[1]
+    assert cli.frage_per_zeile() == cli.fahrplandateien()[1]
 
 
 def test_leere_eingabe_nimmt_die_vorgabe(projekt, monkeypatch):
     antworten(monkeypatch, "")
-    assert cli.frage_nach_datei() == cli.fahrplandateien()[0]
+    assert cli.frage_per_zeile() == cli.fahrplandateien()[0]
 
 
 def test_auswahl_per_pfad_ausserhalb_der_liste(projekt, monkeypatch):
     antworten(monkeypatch, "tests/fixtures/fixture.yaml")
-    assert cli.frage_nach_datei() == Path("tests/fixtures/fixture.yaml")
+    assert cli.frage_per_zeile() == Path("tests/fixtures/fixture.yaml")
 
 
 def test_nummer_ausserhalb_der_liste_fragt_erneut(projekt, monkeypatch, capsys):
     antworten(monkeypatch, "9", "1")
-    assert cli.frage_nach_datei() == cli.fahrplandateien()[0]
+    assert cli.frage_per_zeile() == cli.fahrplandateien()[0]
     fehler = capsys.readouterr().err
     assert "zwischen 1 und 3" in fehler
 
@@ -101,19 +101,19 @@ def test_nummer_ausserhalb_wird_nicht_als_pfad_gelesen(projekt, monkeypatch, cap
     """Wer 9 tippt, meint die Liste — nicht eine Datei namens '9'."""
     Path("9").write_text(PLAN, encoding="utf-8")
     antworten(monkeypatch, "9", "1")
-    assert cli.frage_nach_datei() == cli.fahrplandateien()[0]
+    assert cli.frage_per_zeile() == cli.fahrplandateien()[0]
     assert "zwischen 1 und 3" in capsys.readouterr().err
 
 
 def test_nicht_vorhandener_pfad_fragt_erneut(projekt, monkeypatch, capsys):
     antworten(monkeypatch, "gibtsnicht.yaml", "2")
-    assert cli.frage_nach_datei() == cli.fahrplandateien()[1]
+    assert cli.frage_per_zeile() == cli.fahrplandateien()[1]
     assert "nicht gefunden" in capsys.readouterr().err
 
 
 def test_obergrenze_bricht_ab(projekt, monkeypatch, capsys):
     antworten(monkeypatch, *["gibtsnicht.yaml"] * cli.MAX_VERSUCHE)
-    assert cli.frage_nach_datei() is None
+    assert cli.frage_per_zeile() is None
     assert f"Nach {cli.MAX_VERSUCHE} Versuchen" in capsys.readouterr().err
 
 
@@ -126,13 +126,13 @@ def test_ohne_kandidaten_nur_pfadfrage(tmp_path, monkeypatch):
     (tmp_path / "plan.yaml").write_text(PLAN, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     antworten(monkeypatch, "plan.yaml")
-    assert cli.frage_nach_datei() == Path("plan.yaml")
+    assert cli.frage_per_zeile() == Path("plan.yaml")
 
 
 def test_ohne_kandidaten_bricht_leere_eingabe_ab(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     antworten(monkeypatch, "")
-    assert cli.frage_nach_datei() is None
+    assert cli.frage_per_zeile() is None
     assert "Abgebrochen" in capsys.readouterr().err
 
 
@@ -140,7 +140,7 @@ def test_ohne_kandidaten_ist_eine_ziffer_ein_dateiname(tmp_path, monkeypatch):
     (tmp_path / "7").write_text(PLAN, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     antworten(monkeypatch, "7")
-    assert cli.frage_nach_datei() == Path("7")
+    assert cli.frage_per_zeile() == Path("7")
 
 
 # ---------------------------------------------------------------------------
@@ -154,7 +154,7 @@ def test_abbruch_ohne_traceback(projekt, monkeypatch, capsys, fehler):
         raise fehler()
 
     monkeypatch.setattr("builtins.input", wirft)
-    assert cli.frage_nach_datei() is None
+    assert cli.frage_per_zeile() is None
     ausgabe = capsys.readouterr()
     assert "Abgebrochen" in ausgabe.err
     assert "Traceback" not in ausgabe.err + ausgabe.out
@@ -240,3 +240,171 @@ def test_vergleichen_bleibt_unveraendert(projekt, monkeypatch):
     monkeypatch.setattr("builtins.input", darf_nicht)
     with pytest.raises(SystemExit):
         cli.main(["vergleichen"])
+
+
+# ---------------------------------------------------------------------------
+# Menü-Pfad (statt der Zeileneingabe)
+# ---------------------------------------------------------------------------
+
+
+def menue_mit(monkeypatch, *folge):
+    """Erzwingt den Menüpfad und spielt eine Tastenfolge ein."""
+    import io
+
+    from bfp import menue
+
+    monkeypatch.setattr(menue, "rohmodus_moeglich", lambda: True)
+    it = iter(folge)
+    echt = menue.waehle
+
+    def gefuehrt(frage, eintraege, strom=None, taste_lesen=None, vorbelegung=""):
+        return echt(
+            frage,
+            eintraege,
+            strom=io.StringIO(),
+            taste_lesen=lambda: next(it),
+            vorbelegung=vorbelegung,
+        )
+
+    monkeypatch.setattr(menue, "waehle", gefuehrt)
+
+
+def menue_liefert(monkeypatch, auswahl):
+    """Ersetzt das Menü durch eine feste Antwort und merkt sich die Einträge."""
+    from bfp import menue
+
+    gesehen = {}
+    monkeypatch.setattr(menue, "rohmodus_moeglich", lambda: True)
+
+    def merke(frage, eintraege, strom=None, taste_lesen=None, vorbelegung=""):
+        gesehen["eintraege"] = eintraege
+        return auswahl(eintraege)
+
+    monkeypatch.setattr(menue, "waehle", merke)
+    return gesehen
+
+
+def test_menue_auswahl_erzeugt_pdf(projekt, monkeypatch):
+    from bfp import menue
+
+    terminal(monkeypatch)
+    menue_mit(monkeypatch, menue.RUNTER, menue.ENTER)
+    assert cli.main([]) == 0
+    assert cli.fahrplandateien()[1].with_suffix(".pdf").is_file()
+
+
+def test_menue_zeigt_titel_als_zusatzinfo(projekt, monkeypatch):
+    gesehen = menue_liefert(monkeypatch, lambda e: e[0])
+    cli.frage_nach_datei()
+    zusatz = [e.zusatz for e in gesehen["eintraege"] if not e.editierbar]
+    assert zusatz and all(z == "A - B" for z in zusatz)
+
+
+def test_menue_hat_bearbeitbaren_eintrag_am_ende(projekt, monkeypatch):
+    gesehen = menue_liefert(monkeypatch, lambda e: e[0])
+    cli.frage_nach_datei()
+    letzter = gesehen["eintraege"][-1]
+    assert letzter.beschriftung == cli.EIGENER_PFAD
+    assert letzter.editierbar is True
+
+
+def test_esc_im_menue_bricht_ab(projekt, monkeypatch, capsys):
+    terminal(monkeypatch)
+    menue_liefert(monkeypatch, lambda e: None)
+    assert cli.main([]) == 2
+    assert "Abgebrochen" in capsys.readouterr().err
+    assert not list(Path("plaene").rglob("*.pdf"))
+
+
+def test_rueckfall_auf_zeileneingabe(projekt, monkeypatch):
+    """Ohne Rohmodus greift die bisherige Zahleneingabe."""
+    from bfp import menue
+
+    monkeypatch.setattr(menue, "rohmodus_moeglich", lambda: False)
+    antworten(monkeypatch, "2")
+    assert cli.frage_nach_datei() == cli.fahrplandateien()[1]
+
+
+def test_rueckfall_wenn_menue_mitten_drin_scheitert(projekt, monkeypatch):
+    from bfp import menue
+
+    def scheitert(*a, **kw):
+        raise menue.MenueNichtVerfuegbar("kein Rohmodus")
+
+    monkeypatch.setattr(menue, "waehle", scheitert)
+    antworten(monkeypatch, "1")
+    assert cli.frage_nach_datei() == cli.fahrplandateien()[0]
+
+
+# ---------------------------------------------------------------------------
+# Eigenen Pfad im Menü tippen
+# ---------------------------------------------------------------------------
+
+
+def tippe(text):
+    """Tastenfolge, die einen Text eintippt."""
+    return list(text)
+
+
+def test_getippter_pfad_wird_uebernommen(projekt, monkeypatch):
+    from bfp import menue
+
+    ziel = "tests/fixtures/fixture.yaml"
+    menue_mit(monkeypatch, menue.ENDE, *tippe(ziel), menue.ENTER)
+    assert cli.frage_nach_datei() == Path(ziel)
+
+
+def test_ziffern_landen_im_text_statt_zu_springen(projekt, monkeypatch):
+    """Auf dem bearbeitbaren Eintrag muss '1' getippt und nicht gesprungen werden."""
+    from bfp import menue
+
+    Path("plaene/9.yaml").write_text(PLAN, encoding="utf-8")
+    menue_mit(monkeypatch, menue.ENDE, *tippe("plaene/9.yaml"), menue.ENTER)
+    assert cli.frage_nach_datei() == Path("plaene/9.yaml")
+
+
+def test_ruecktaste_loescht_zeichen(projekt, monkeypatch):
+    from bfp import menue
+
+    folge = [menue.ENDE, *tippe("plaene/einsX"), menue.RUECKTASTE, *tippe(".yaml"),
+             menue.ENTER]
+    menue_mit(monkeypatch, *folge)
+    assert cli.frage_nach_datei() == Path("plaene/eins.yaml")
+
+
+def test_enter_bei_leerem_textfeld_waehlt_nichts(projekt, monkeypatch):
+    """Enter auf dem leeren Textfeld darf keinen leeren Pfad liefern."""
+    from bfp import menue
+
+    menue_mit(monkeypatch, menue.ENDE, menue.ENTER, menue.POS1, menue.ENTER)
+    assert cli.frage_nach_datei() == cli.fahrplandateien()[0]
+
+
+def test_strg_c_beim_tippen_bricht_ab(projekt, monkeypatch, capsys):
+    from bfp import menue
+
+    menue_mit(monkeypatch, menue.ENDE, *tippe("plae"), menue.ABBRUCH)
+    assert cli.frage_nach_datei() is None
+    assert "Abgebrochen" in capsys.readouterr().err
+
+
+def test_nicht_vorhandener_getippter_pfad_fragt_erneut(projekt, monkeypatch, capsys):
+    """Das Getippte bleibt beim erneuten Anzeigen stehen."""
+    from bfp import menue
+
+    gesehen = []
+    monkeypatch.setattr(menue, "rohmodus_moeglich", lambda: True)
+    antwortenfolge = iter(["gibtsnicht.yaml", "plaene/eins.yaml"])
+
+    def merke(frage, eintraege, strom=None, taste_lesen=None, vorbelegung=""):
+        gesehen.append(vorbelegung)
+        from dataclasses import replace
+
+        text = next(antwortenfolge)
+        return replace(eintraege[-1], beschriftung=text, wert=text)
+
+    monkeypatch.setattr(menue, "waehle", merke)
+    assert cli.frage_nach_datei() == Path("plaene/eins.yaml")
+    assert "nicht gefunden" in capsys.readouterr().err
+    # Beim zweiten Anlauf war das Getippte vorbelegt.
+    assert gesehen == ["", "gibtsnicht.yaml"]

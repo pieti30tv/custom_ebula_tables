@@ -43,6 +43,12 @@ Für die Abfrage SHALL der Generator rekursiv im Verzeichnis `plaene/` nach Date
 
 Verzeichnisse außerhalb von `plaene/` DÜRFEN NICHT durchsucht werden, damit Testfixtures und Planungsdateien nicht in der Auswahl erscheinen.
 
+Die Anzeige SHALL über das Pfeiltasten-Menü der Capability `auswahlmenue` erfolgen. Zu jedem Eintrag SHALL als Zusatzinfo der Wert des Feldes `titel` aus der jeweiligen Datei angezeigt werden; ist er nicht ermittelbar, SHALL der Eintrag ohne Zusatzinfo erscheinen. Das Ermitteln des Titels DARF NICHT dazu führen, dass eine fehlerhafte Datei aus der Auswahl verschwindet oder die Abfrage abbricht.
+
+Als letzter Eintrag SHALL ein bearbeitbarer Eintrag stehen, in den sich ein eigener Pfad unmittelbar eintippen lässt: markieren, losschreiben, mit `Enter` bestätigen. Ein gesonderter Bearbeitungsschritt DARF NICHT nötig sein.
+
+Zeigt ein getippter Pfad nicht auf eine vorhandene Datei, SHALL dies gemeldet und das Menü erneut angeboten werden, wobei das Getippte vorbelegt bleibt. Nach einer festen Obergrenze an Versuchen SHALL die Abfrage mit einem Rückgabewert ungleich 0 abbrechen.
+
 #### Scenario: Mehrere Fahrplandateien
 
 - **WHEN** unter `plaene/` mehrere YAML-Dateien liegen, auch in Unterverzeichnissen
@@ -63,9 +69,34 @@ Verzeichnisse außerhalb von `plaene/` DÜRFEN NICHT durchsucht werden, damit Te
 - **WHEN** kein Verzeichnis `plaene/` vorhanden ist oder es keine YAML-Datei enthält
 - **THEN** wird keine Liste angezeigt, sondern nur nach einem Pfad gefragt
 
+#### Scenario: Titel als Zusatzinfo
+
+- **WHEN** eine gefundene Datei ein Feld `titel` führt
+- **THEN** erscheint dessen Wert als Zusatzinfo unter dem Eintrag
+
+#### Scenario: Datei ohne lesbaren Titel
+
+- **WHEN** eine gefundene Datei keinen ermittelbaren Titel hat oder fehlerhaft ist
+- **THEN** erscheint sie ohne Zusatzinfo in der Liste und bleibt auswählbar
+
+#### Scenario: Eintrag für eigenen Pfad
+
+- **WHEN** die Auswahlliste angezeigt wird
+- **THEN** steht am Listenende ein bearbeitbarer Eintrag für einen eigenen Pfad
+
+#### Scenario: Pfad unmittelbar eintippen
+
+- **WHEN** der letzte Eintrag markiert ist und ein Pfad getippt und mit `Enter` bestätigt wird
+- **THEN** wird diese Datei verarbeitet, ohne dass zuvor eine gesonderte Pfadfrage erschien
+
+#### Scenario: Getippter Pfad zeigt ins Leere
+
+- **WHEN** ein getippter Pfad auf keine vorhandene Datei zeigt
+- **THEN** wird das gemeldet und das Menü erneut angeboten, wobei das Getippte vorbelegt bleibt
+
 ### Requirement: Eingabe als Nummer, Pfad oder Vorgabe
 
-Die Abfrage SHALL eine Eingabe, die vollständig aus Ziffern besteht und im Bereich der angezeigten Liste liegt, als Auswahl des entsprechenden Listeneintrags auswerten. Jede andere nichtleere Eingabe SHALL als Dateipfad ausgewertet werden. Eine leere Eingabe SHALL die angebotene Vorgabe übernehmen.
+Steht das Pfeiltasten-Menü nicht zur Verfügung, SHALL die Abfrage auf eine Zeileneingabe zurückfallen. Diese SHALL eine Eingabe, die vollständig aus Ziffern besteht und im Bereich der angezeigten Liste liegt, als Auswahl des entsprechenden Listeneintrags auswerten. Jede andere nichtleere Eingabe SHALL als Dateipfad ausgewertet werden. Eine leere Eingabe SHALL die angebotene Vorgabe übernehmen.
 
 Als Vorgabe SHALL der erste Eintrag der Liste angeboten werden; gibt es keine Liste, SHALL keine Vorgabe angeboten werden.
 
@@ -88,6 +119,11 @@ Als Vorgabe SHALL der erste Eintrag der Liste angeboten werden; gibt es keine Li
 
 - **WHEN** keine Liste angeboten wird und die Eingabe leer bleibt
 - **THEN** endet der Generator ohne Ausgabedatei und mit einem Rückgabewert ungleich 0
+
+#### Scenario: Rückfall bei fehlendem Rohmodus
+
+- **WHEN** sich das Terminal nicht in den Rohmodus schalten lässt
+- **THEN** wird die Zahleneingabe verwendet und die Abfrage bleibt vollständig bedienbar
 
 ### Requirement: Erneute Frage bei ungültiger Eingabe
 
@@ -117,7 +153,9 @@ Eine Zahl außerhalb des Listenbereichs SHALL als Fehleingabe zur Liste gemeldet
 
 ### Requirement: Abbruch ohne Traceback
 
-Wird die Abfrage mit Strg-C oder Strg-D beendet, SHALL der Generator eine kurze Meldung ausgeben und mit einem Rückgabewert ungleich 0 enden. Es DARF KEIN Traceback auf der Ausgabe erscheinen und keine Ausgabedatei entstehen.
+Wird die Abfrage mit Strg-C, Strg-D oder Esc beendet, SHALL der Generator eine kurze Meldung ausgeben und mit einem Rückgabewert ungleich 0 enden. Es DARF KEIN Traceback auf der Ausgabe erscheinen und keine Ausgabedatei entstehen.
+
+Nach einem Abbruch MÜSSEN die Terminaleinstellungen wiederhergestellt sein.
 
 #### Scenario: Abbruch mit Strg-C
 
@@ -128,3 +166,13 @@ Wird die Abfrage mit Strg-C oder Strg-D beendet, SHALL der Generator eine kurze 
 
 - **WHEN** die Abfrage mit Strg-D beendet wird
 - **THEN** erscheint eine Abbruchmeldung ohne Traceback und der Rückgabewert ist ungleich 0
+
+#### Scenario: Abbruch mit Esc im Menü
+
+- **WHEN** das Menü mit Esc beendet wird
+- **THEN** erscheint eine Abbruchmeldung ohne Traceback, es entsteht keine Ausgabedatei und der Rückgabewert ist ungleich 0
+
+#### Scenario: Terminal nach Abbruch benutzbar
+
+- **WHEN** die Abfrage auf beliebigem Weg abgebrochen wird
+- **THEN** sind die Terminaleinstellungen wiederhergestellt

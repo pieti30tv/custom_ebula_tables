@@ -1,10 +1,18 @@
-titel: "New York Penn - New Exmouth"
-untertitel: "ü Hoboken Terminal (S3)"
+titel: "Berlin - Karmheim"
+# Some names are invented
+untertitel: "ü Radlingen Abzw (S3)"
 data: "Julian"
-hinweis: "Only for trains operating for NJT"
-kopf_name: "Betriebstelle"
+hinweis: "Not for real use"
+kopf_name: "Streckenpunkte"
 seiten: a4
-neigung_stil: winkel
+neigung_stil: zacken
 
 zeilen:
-  - {km: 56.6, bf: "New York Penn Station", v: 20}
+  - {km: 0.0, bf: "Berlin Hbf", v: 40}
+  - {km: 0.5, v: 50, invers: true}
+  - {km: 0.2, punkt: "Asig"}
+  - {km: 0.3, v: 60, invers: true,}
+  - {km: 1.2, v: 80, punkt: "Bksig 503"}
+  - {km: 2.3, bf: "Berlin Chausseestraße"}
+  - {km: 3.5, bf: "Berlin Mitte"}
+  - {}

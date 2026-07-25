@@ -6,7 +6,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import daten, render, vergleich
+from . import daten, menue, render, vergleich
+
+#: Beschriftung des letzten Menüeintrags, der in die Pfadeingabe führt.
+EIGENER_PFAD = "Eigenen Pfad eingeben…"
+
+FRAGE = "Welche Fahrplandatei soll gebaut werden?"
 
 #: Verzeichnis, das bei fehlendem Eingabepfad nach Fahrplänen durchsucht wird.
 #: Bewusst auf plaene/ begrenzt: sonst landen Testfixtures und Planungsdateien
@@ -41,10 +46,51 @@ def _ist_terminal() -> bool:
 def frage_nach_datei(kandidaten: list[Path] | None = None) -> Path | None:
     """Fragt nach der Fahrplandatei.
 
-    Zeigt die gefundenen Dateien nummeriert an und nimmt eine Nummer, einen
-    beliebigen Pfad oder eine leere Eingabe für die Vorgabe entgegen. Gibt
-    ``None`` zurück, wenn abgebrochen wurde oder die Versuche aufgebraucht sind.
+    Bevorzugt das Pfeiltasten-Menü; ist dafür kein Rohmodus einzurichten,
+    fällt die Abfrage auf die Zeileneingabe zurück. Gibt ``None`` zurück, wenn
+    abgebrochen wurde.
     """
+    if kandidaten is None:
+        kandidaten = fahrplandateien()
+
+    if kandidaten:
+        try:
+            return _frage_per_menue(kandidaten)
+        except menue.MenueNichtVerfuegbar:
+            pass  # Rückfall auf die Zeileneingabe
+    return frage_per_zeile(kandidaten)
+
+
+def _frage_per_menue(kandidaten: list[Path]) -> Path | None:
+    """Zeigt das Auswahlmenü und liefert den gewählten Pfad."""
+    eintraege = [
+        menue.Eintrag(str(p), wert=p, zusatz=menue.titel_von(p)) for p in kandidaten
+    ]
+    eintraege.append(menue.Eintrag(EIGENER_PFAD, editierbar=True))
+
+    getippt = ""
+    for _ in range(MAX_VERSUCHE):
+        gewaehlt = menue.waehle(FRAGE, eintraege, vorbelegung=getippt)
+        if gewaehlt is None:
+            print("Abgebrochen.", file=sys.stderr)
+            return None
+        if not gewaehlt.editierbar:
+            return gewaehlt.wert
+
+        # Selbst getippter Pfad: prüfen und bei Bedarf erneut anbieten,
+        # das Getippte bleibt dabei stehen.
+        getippt = str(gewaehlt.wert)
+        pfad = Path(getippt).expanduser()
+        if pfad.is_file():
+            return pfad
+        print(f"Datei nicht gefunden: {pfad}", file=sys.stderr)
+
+    print(f"Nach {MAX_VERSUCHE} Versuchen abgebrochen.", file=sys.stderr)
+    return None
+
+
+def frage_per_zeile(kandidaten: list[Path] | None = None) -> Path | None:
+    """Zeileneingabe als Rückfall: Nummer, Pfad oder leer für die Vorgabe."""
     if kandidaten is None:
         kandidaten = fahrplandateien()
     vorgabe = kandidaten[0] if kandidaten else None
