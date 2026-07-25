@@ -8,8 +8,107 @@ from pathlib import Path
 
 from . import daten, render, vergleich
 
+#: Verzeichnis, das bei fehlendem Eingabepfad nach Fahrplänen durchsucht wird.
+#: Bewusst auf plaene/ begrenzt: sonst landen Testfixtures und Planungsdateien
+#: in der Auswahl.
+PLAN_VERZEICHNIS = Path("plaene")
+
+#: Obergrenze an Versuchen in der Abfrage. Verhindert eine Endlosschleife,
+#: wenn isatty() fälschlich wahr meldet — das kommt in manchen CI-Runnern und
+#: Editor-Terminals vor.
+MAX_VERSUCHE = 5
+
+
+def fahrplandateien(wurzel: Path = PLAN_VERZEICHNIS) -> list[Path]:
+    """Alle YAML-Dateien unter ``wurzel``, aufsteigend sortiert.
+
+    Die Sortierung hält die Nummerierung der Auswahlliste zwischen zwei
+    Aufrufen stabil.
+    """
+    if not wurzel.is_dir():
+        return []
+    return sorted(p for p in wurzel.rglob("*.yaml") if p.is_file())
+
+
+def _ist_terminal() -> bool:
+    """Ob die Standardeingabe an einem Terminal hängt."""
+    try:
+        return sys.stdin.isatty()
+    except (AttributeError, ValueError):
+        return False
+
+
+def frage_nach_datei(kandidaten: list[Path] | None = None) -> Path | None:
+    """Fragt nach der Fahrplandatei.
+
+    Zeigt die gefundenen Dateien nummeriert an und nimmt eine Nummer, einen
+    beliebigen Pfad oder eine leere Eingabe für die Vorgabe entgegen. Gibt
+    ``None`` zurück, wenn abgebrochen wurde oder die Versuche aufgebraucht sind.
+    """
+    if kandidaten is None:
+        kandidaten = fahrplandateien()
+    vorgabe = kandidaten[0] if kandidaten else None
+
+    if kandidaten:
+        print("\nWelche Fahrplandatei soll gebaut werden?\n")
+        stellen = len(str(len(kandidaten)))
+        for nr, pfad in enumerate(kandidaten, 1):
+            print(f"  {nr:>{stellen}}  {pfad}")
+        frage = f"\nNummer oder Pfad [{vorgabe}]: "
+    else:
+        print(f"\nKeine YAML-Datei unter {PLAN_VERZEICHNIS}/ gefunden.")
+        frage = "Pfad zur Fahrplandatei (leer = Abbruch): "
+
+    for _ in range(MAX_VERSUCHE):
+        try:
+            eingabe = input(frage).strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nAbgebrochen.", file=sys.stderr)
+            return None
+
+        if not eingabe:
+            if vorgabe is not None:
+                return vorgabe
+            print("Abgebrochen.", file=sys.stderr)
+            return None
+
+        # Reine Ziffernfolge meint die Liste. Ohne Liste kann sie nur ein
+        # Dateiname sein.
+        if kandidaten and eingabe.isdigit():
+            nr = int(eingabe)
+            if 1 <= nr <= len(kandidaten):
+                return kandidaten[nr - 1]
+            print(
+                f"Bitte eine Nummer zwischen 1 und {len(kandidaten)} angeben.",
+                file=sys.stderr,
+            )
+            continue
+
+        pfad = Path(eingabe)
+        if pfad.is_file():
+            return pfad
+        print(f"Datei nicht gefunden: {pfad}", file=sys.stderr)
+
+    print(f"Nach {MAX_VERSUCHE} Versuchen abgebrochen.", file=sys.stderr)
+    return None
+
 
 def _bauen(args) -> int:
+    if args.eingabe is None:
+        if not _ist_terminal():
+            # Ohne Terminal wartet niemand auf die Antwort — hier würde ein
+            # input() den Aufruf aufhängen statt ihn zu beenden.
+            print(args.verwendung.strip(), file=sys.stderr)
+            print(
+                "Fehler: Kein Eingabepfad angegeben.",
+                file=sys.stderr,
+            )
+            return 2
+        gewaehlt = frage_nach_datei()
+        if gewaehlt is None:
+            return 2
+        args.eingabe = str(gewaehlt)
+
     quelle = Path(args.eingabe)
     ziel = Path(args.ausgabe) if args.ausgabe else quelle.with_suffix(".pdf")
     try:
@@ -52,11 +151,16 @@ def main(argv: list[str] | None = None) -> int:
     unter = p.add_subparsers(dest="befehl")
 
     b = unter.add_parser("bauen", help="YAML in PDF umsetzen (Vorgabe)")
-    b.add_argument("eingabe", help="Pfad zur YAML-Datei")
+    # nargs="?": fehlt der Pfad, wird danach gefragt statt abzubrechen.
+    b.add_argument(
+        "eingabe",
+        nargs="?",
+        help="Pfad zur YAML-Datei; ohne Angabe wird danach gefragt",
+    )
     b.add_argument("-o", "--ausgabe", help="Pfad der PDF-Datei")
     b.add_argument("--font", help="Arial-Schriftdatei (normal) statt Arimo")
     b.add_argument("--font-fett", help="Arial-Schriftdatei (fett) statt Arimo")
-    b.set_defaults(fn=_bauen)
+    b.set_defaults(fn=_bauen, verwendung=b.format_usage())
 
     v = unter.add_parser("vergleichen", help="Zwei PDF-Dateien pixelweise vergleichen")
     v.add_argument("a")
@@ -64,10 +168,13 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--diagnose", default="diagnose", help="Verzeichnis für Differenzbilder")
     v.set_defaults(fn=_vergleichen)
 
-    # Ohne Unterbefehl wird gebaut: "bfp plan.yaml".
+    # Ohne Unterbefehl wird gebaut: "bfp plan.yaml" und auch das nackte "bfp",
+    # das dann in die Abfrage läuft.
     if argv is None:
         argv = sys.argv[1:]
-    if argv and argv[0] not in {"bauen", "vergleichen", "-h", "--help"}:
+    if not argv:
+        argv = ["bauen"]
+    elif argv[0] not in {"bauen", "vergleichen", "-h", "--help"}:
         argv = ["bauen", *argv]
 
     args = p.parse_args(argv)

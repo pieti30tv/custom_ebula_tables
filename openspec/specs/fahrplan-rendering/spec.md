@@ -68,7 +68,11 @@ Im Modus `einzelseite` SHALL der Generator genau eine Seite der Breite 595.92 pt
 
 ### Requirement: Kommandozeilenaufruf
 
-Der Generator SHALL über die Kommandozeile mit dem Pfad zur YAML-Datei aufgerufen werden. Er SHALL eine Option zur Angabe des Ausgabepfads unterstützen; ohne diese SHALL der Ausgabepfad aus dem Eingabepfad mit der Endung `.pdf` gebildet werden. Er SHALL bei Erfolg den Ausgabepfad und die Zahl der erzeugten Seiten und Zeilen melden und mit Rückgabewert 0 enden; bei Fehlern SHALL er mit einem Rückgabewert ungleich 0 enden.
+Der Generator SHALL über die Kommandozeile mit dem Pfad zur YAML-Datei aufgerufen werden. Fehlt der Pfad, SHALL er bei interaktiver Standardeingabe danach fragen und ansonsten mit Hilfe beziehungsweise Fehlermeldung und einem Rückgabewert ungleich 0 enden; das Verhalten der Abfrage regelt die Capability `interaktive-dateiwahl`.
+
+Er SHALL eine Option zur Angabe des Ausgabepfads unterstützen; ohne diese SHALL der Ausgabepfad aus dem Eingabepfad mit der Endung `.pdf` gebildet werden — auch dann, wenn der Eingabepfad aus der Abfrage stammt. Der Ausgabepfad SHALL NICHT abgefragt werden.
+
+Er SHALL bei Erfolg den Ausgabepfad und die Zahl der erzeugten Seiten und Zeilen melden und mit Rückgabewert 0 enden; bei Fehlern SHALL er mit einem Rückgabewert ungleich 0 enden.
 
 #### Scenario: Aufruf mit Ausgabepfad
 
@@ -84,6 +88,11 @@ Der Generator SHALL über die Kommandozeile mit dem Pfad zur YAML-Datei aufgeruf
 
 - **WHEN** die YAML-Datei ungültig ist
 - **THEN** wird eine Fehlermeldung auf die Fehlerausgabe geschrieben, keine PDF-Datei angelegt und der Rückgabewert ist ungleich 0
+
+#### Scenario: Ausgabepfad nach einer Abfrage
+
+- **WHEN** der Eingabepfad über die Abfrage ermittelt wurde und keine Ausgabeoption angegeben ist
+- **THEN** wird der Ausgabepfad aus dem gewählten Eingabepfad abgeleitet und nicht abgefragt
 
 ### Requirement: Deterministische Ausgabe
 

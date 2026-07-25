@@ -40,6 +40,31 @@ uv venv && uv pip install -e . --group dev
 .venv/bin/python -m bfp.cli plaene/vorlage.yaml
 ```
 
+Ohne Dateiargument fragt der Generator nach der Datei. Er sucht dazu rekursiv
+in `plaene/` und zeigt die Funde nummeriert an:
+
+```
+$ .venv/bin/python -m bfp.cli
+
+Welche Fahrplandatei soll gebaut werden?
+
+  1  plaene/Beispiele/test.yaml
+  2  plaene/frankenbahn.yaml
+  3  plaene/vorlage.yaml
+
+Nummer oder Pfad [plaene/Beispiele/test.yaml]: 2
+plaene/frankenbahn.pdf geschrieben — 1 Seite(n), 22 Zeile(n).
+```
+
+Statt einer Nummer lässt sich jeder andere Pfad eintippen, auch ausserhalb von
+`plaene/`. Enter übernimmt die vorbelegte Datei in eckigen Klammern. Der
+Ausgabepfad wird nicht abgefragt, sondern wie sonst aus dem Eingabepfad
+abgeleitet; `-o` funktioniert unverändert.
+
+Gefragt wird nur, wenn die Eingabe an einem Terminal hängt. Aus einem Skript
+oder einer Pipeline heraus bricht der Aufruf stattdessen mit einer
+Fehlermeldung ab — so hängt sich nichts auf, wo niemand antworten kann.
+
 Nachbau gegen das Original prüfen:
 
 ```bash
