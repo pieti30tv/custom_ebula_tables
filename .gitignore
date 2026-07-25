@@ -1,0 +1,16 @@
+.venv/
+.venv-mac/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.idea/
+
+# Erzeugte PDFs. Eingaben sind die Community-Pläne in referenzen/ und das
+# Original in vergleich/ — die bleiben versioniert.
+*.pdf
+!referenzen/*.pdf
+!vergleich/FSN S1 Frankfurt-Wiesbaden.pdf
+
+# Differenzbilder des Pixelvergleichs
+vergleich/diff/

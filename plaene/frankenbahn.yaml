@@ -1,0 +1,49 @@
+# Frankenbahn Stuttgart - Heilbronn (Train Sim World)
+#
+#   .venv/bin/python -m bfp.cli plaene/frankenbahn.yaml
+#
+# GERÜST — noch nicht befüllt.
+#
+# Eingetragen sind nur die beiden Endpunkte und die Betriebsstellen der
+# KBS 780, soweit sie ohne Streckenkenntnis feststehen. Kilometrierung,
+# Signalstandorte, Geschwindigkeiten, Höhen und Neigungen fehlen und müssen
+# aus einer Quelle übernommen werden — siehe README, Abschnitt
+# "Streckendaten beschaffen". Die km-Werte unten sind PLATZHALTER.
+#
+# Feldreferenz steht in vorlage.yaml.
+
+titel: "Stuttgart Hbf - Heilbronn Hbf"
+untertitel: "ü Ludwigsburg, Bietigheim (KBS 780)"
+data: "noir"
+hinweis: "Not for real use"
+kopf_name: "Betriebsstelle"
+seiten: a4
+neigung_stil: zacken
+
+zeilen:
+  - {km: 0.0, bf: "Stuttgart Hbf"}
+  - {}
+  # --- Platzhalter: Stuttgart Hbf bis Zuffenhausen ------------------------
+  - {bf: "Stuttgart-Feuerbach"}
+  - {bf: "Stuttgart-Zuffenhausen"}
+  - {}
+  # --- Platzhalter: Zuffenhausen bis Bietigheim ---------------------------
+  - {bf: "Kornwestheim Pbf"}
+  - {bf: "Ludwigsburg"}
+  - {bf: "Favoritepark"}
+  - {bf: "Asperg"}
+  - {bf: "Tamm (Württ)"}
+  - {bf: "Bietigheim-Bissingen"}
+  - {}
+  # --- Platzhalter: Bietigheim bis Lauffen -------------------------------
+  - {bf: "Besigheim"}
+  - {bf: "Kirchheim (Neckar)"}
+  - {bf: "Gemmrigheim"}
+  - {bf: "Walheim"}
+  - {bf: "Lauffen (Neckar)"}
+  - {}
+  # --- Platzhalter: Lauffen bis Heilbronn --------------------------------
+  - {bf: "Nordheim (Württ)"}
+  - {bf: "Klingenberg-Sülzbach"}
+  - {bf: "Heilbronn Sülmertor"}
+  - {bf: "Heilbronn Hbf"}

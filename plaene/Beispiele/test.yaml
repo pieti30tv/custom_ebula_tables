@@ -1,0 +1,10 @@
+titel: "New York Penn - New Exmouth"
+untertitel: "ü Hoboken Terminal (S3)"
+data: "Julian"
+hinweis: "Only for trains operating for NJT"
+kopf_name: "Betriebstelle"
+seiten: a4
+neigung_stil: winkel
+
+zeilen:
+  - {km: 56.6, bf: "New York Penn Station", v: 20}

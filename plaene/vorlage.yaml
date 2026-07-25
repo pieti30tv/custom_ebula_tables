@@ -1,0 +1,167 @@
+# Vorlage für einen Buchfahrplan.
+#
+#   .venv/bin/python -m bfp.cli plaene/vorlage.yaml
+#
+# Kopie anlegen, Kopfdaten anpassen, Zeilen eintragen. Alle Felder ausser
+# `titel` und `zeilen` sind freiwillig; die Vorgaben stehen jeweils dabei.
+#
+# Die Schreibweisen folgen DB Ril 408.0341A01/A02 — derselben Quelle, nach
+# der die Referenzpläne im Repository gesetzt sind.
+
+# ===========================================================================
+# Kopfblock
+# ===========================================================================
+
+titel: "Beispiel Hbf - Muster Hbf"
+
+# Zweite Kopfzeile, meist Laufweg oder Linie. Vorgabe: leer.
+untertitel: "ü Zwischenort (S99)"
+
+# Rechts oben neben "Data:". Vorgabe: noir
+data: "noir"
+
+# Zeile darunter. Vorgabe: Not for real use
+hinweis: "Not for real use"
+
+# Überschrift der Namensspalte. Vorgabe: Betriebsstelle
+# Die DRA-Referenz verwendet stattdessen "Streckenpunkte".
+kopf_name: "Betriebsstelle"
+
+# a4          mehrseitig, 70 Zeilen je Seite, Kopf wird wiederholt (Vorgabe)
+# einzelseite eine Seite passender Höhe, wie die FSN-Referenzen
+seiten: a4
+
+# zacken  Zackenband wie in FSN S1/S8 (Vorgabe)
+# winkel  ⟨ bzw. ⟨⟨ wie in DRA/SEM
+neigung_stil: zacken
+
+# ===========================================================================
+# Zeilen — ein Eintrag ergibt genau eine Tabellenzeile
+# ===========================================================================
+#
+# --- km ---------------------------------------------------------------
+# Lage in km (Ril 408, Spalte 3b). Genau eine Nachkommastelle.
+# Darf fallen (Gegenrichtung) und springen (Streckenwechsel).
+#     km: 31.8
+#
+# --- bf : Betriebsstelle, wird fett gesetzt ----------------------------
+# Jeder Bahnhof, Haltepunkt und jede Betriebsstelle muss verzeichnet sein.
+#     Bf     Bahnhof                  bf: "Hainfurt"  oder  bf: "Bf Hainfurt"
+#     Bft    Bahnhofsteil             bf: "Bft Neustadt Gbf"
+#     Hp     Haltepunkt               bf: "Klecken Hp"
+#     Abzw   Abzweigstelle            bf: "Abzw Forchheim"
+#     Anst   Anschlussstelle          bf: "Anst Siegdorf"
+#     Awanst Ausweichanschlussstelle  bf: "Awanst Holzwurm"
+#     Üst    Überleitstelle           bf: "Üst Goar Süd"
+#     Übf    Überholbahnhof           bf: "Übf Lehnshallig"
+#
+# --- punkt : Streckenpunkt, wird normal gesetzt ------------------------
+# Jedes Hauptsignal muss verzeichnet sein.
+#     Esig   Einfahrsignal      punkt: "Esig"   oder  punkt: "Esig Mittelstadt"
+#     Asig   Ausfahrsignal      punkt: "Asig"
+#     Zsig   Zwischensignal     punkt: "Zsig"
+#     Bksig  Blocksignal        punkt: "Bksig 53"    (immer mit Nummer)
+#     Sbk    Selbstblocksignal  punkt: "Sbk 31"      (immer mit Nummer)
+#
+# Gilt am Signal bei Hp2 mehr als 40 km/h und wird das nicht über ein Zs3
+# angezeigt, kommt Kennbuchstabe + Geschwindigkeit hinter die Bezeichnung:
+#     punkt: "Esig E60"     Einfahrsignal, bei Hp2 60 km/h
+#     punkt: "Asig A50"     Ausfahrsignal, bei Hp2 50 km/h
+#     punkt: "Bksig Bk60"
+#     punkt: "Zsig Z50"
+#
+# Steht ein verkürztes Vorsignal am Standort eines Hauptsignals, wird das
+# Vorsignal zuerst genannt (dazu sym: "▽", siehe unten):
+#     punkt: "Avsig, Esig E60"
+#
+# Einträge für das Gegengleis stehen in spitzen Klammern:
+#     punkt: "<Awanst Shell>"
+#
+# LZB-Bereich:
+#     punkt: "[LZB]"   ...   punkt: "[LZB]-Ende"
+#
+# bf und punkt schliessen einander aus.
+#
+# --- v : zulässige Geschwindigkeit ab dieser Stelle --------------------
+# Ril 408, Spalte 1/2. Vielfaches von 10, zwischen 10 und 200 km/h.
+# Der graue Leiterbalken wird daraus berechnet und läuft bis zum nächsten
+# Wechsel durch — dafür ist nichts einzutragen.
+#     v: 100        normale Streckenhöchstgeschwindigkeit
+#     v: "(80)"     Klammer: gilt nur eingeschränkt, etwa für bestimmte
+#                   Zuggattungen
+#
+# --- invers : weisse Schrift auf schwarzem Grund -----------------------
+# Nach Ril 408 die Geschwindigkeitsermäßigung, die auf der Strecke NICHT
+# signalisiert ist. Sie wirkt, sobald die Zugspitze die Stelle erreicht.
+# Die km-Zelle wird mitgeschwärzt. Nur zusammen mit v.
+#     v: 90, invers: true
+#
+# --- sym : Zeichen der Symbolspalte ------------------------------------
+#
+#   ▽   Verkürzter Bremswegabstand — das Signal steht näher am Hauptsignal
+#       als der Regelbremsweg. Betrifft Ein-, Aus-, Zwischen- und
+#       Blockvorsignale, BÜ-Überwachungssignale (Üs), Lf6-Signale und
+#       alleinstehende Ne2-Tafeln.
+#           - {km: 32.3, punkt: "Zvsig, Esig", sym: "▽"}
+#
+#   ¥   Ende des Weichenbereichs hinter einem Bahnhof oder einer
+#       Abzweigstelle. Steht allein in der Zeile, kurz hinter der
+#       Betriebsstelle.
+#           - {km: 2.2, bf: "Abzw F-Kleyerstr"}
+#           - {km: 2.3, sym: "¥"}
+#
+#   ⊢   Einfahrt auf ein Stumpfgleis, etwa in einen Kopfbahnhof.
+#           - {km: 40.4, punkt: "Esig", sym: "⊢"}
+#
+#   ←   Richtungshinweis. In den Referenzen nur ein einziges Mal belegt und
+#       in Ril 408.0341 nicht beschrieben — die Bedeutung legt der Verfasser
+#       des Plans fest.
+#
+# --- hoehe : Höhe über NN in Metern ------------------------------------
+# Ganze Zahl, wird rechts in der Namensspalte gesetzt. Der Spaltenkopf
+# "Höhe" erscheint nur, wenn mindestens eine Zeile eine Höhe führt.
+#     hoehe: 297
+#
+# --- neig : Neigung der freien Strecke ---------------------------------
+# Ril 408, Spalte 3a. Massgeblich für den Bremsweg — im Gefälle muss früher
+# gebremst werden. Aufeinanderfolgende Zeilen ergeben ein durchgehendes Band.
+#     neig: 1   geneigter Abschnitt
+#     neig: 2   stärker geneigt (in der SEM-Referenz die Semmering-Rampe)
+#
+# --- Leerzeile ---------------------------------------------------------
+#     - {}
+
+zeilen:
+  # Startbahnhof mit Anfangsgeschwindigkeit und Höhe
+  - {km: 0.0, bf: "Beispiel Hbf", v: 60, hoehe: 245}
+
+  # Ausfahrsignal, dahinter das Ende des Weichenbereichs
+  - {km: 0.4, punkt: "Asig"}
+  - {km: 1.2, sym: "¥"}
+
+  # Nicht signalisierte Ermäßigung: invers, wirkt ab Zugspitze
+  - {km: 4.3, bf: "Zwischenort", v: 100, invers: true, hoehe: 297}
+
+  # Selbstblocksignale mit Nummer, dazu ein Neigungsabschnitt
+  - {km: 9.1, punkt: "Sbk 31", neig: 1}
+  - {km: 10.4, punkt: "Sbk 33", neig: 1}
+
+  # Steileres Gefälle: zweites Band
+  - {km: 11.8, punkt: "Bksig 53", neig: 2}
+  - {km: 12.2, punkt: "Tunnel Musterberg (420 m)", neig: 2}
+
+  # Verkürztes Vorsignal am Standort eines Einfahrsignals;
+  # Einfahrsignal zeigt bei Hp2 60 km/h
+  - {km: 12.5, punkt: "Avsig, Esig E60", sym: "▽"}
+
+  # Betriebsstelle, danach Klammer-Geschwindigkeit
+  - {km: 12.7, bf: "Musterfeld", v: "(80)", sym: "←"}
+
+  # LZB-Abschnitt
+  - {km: 13.1, punkt: "[LZB]"}
+  - {}
+  - {km: 13.8, punkt: "[LZB]-Ende"}
+
+  # Einfahrt in den Kopfbahnhof über ein Stumpfgleis
+  - {km: 14.0, punkt: "Esig", sym: "⊢"}
+  - {km: 15.6, bf: "Muster Hbf", v: 40, hoehe: 312}

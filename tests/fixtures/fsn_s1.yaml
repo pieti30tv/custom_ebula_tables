@@ -1,0 +1,80 @@
+# Aus 'FSN S1 Frankfurt-Wiesbaden.pdf' extrahiert.
+# Erzeugt von tools/extrahiere_referenz.py — nicht von Hand pflegen.
+titel: "Frankfurt Hbf (tief) - Wiesbaden Hbf"
+untertitel: "ü F-Höchst, Mz-Kastel (S1)"
+data: "noir"
+hinweis: "Not for real use"
+kopf_name: "Betriebsstelle"
+seiten: einzelseite
+neigung_stil: zacken
+zeilen:
+  - {km: 0.0, bf: "Frankfurt Hbf (tief)", v: 80}
+  - {km: 0.0, punkt: "Zsig Ri K"}
+  - {km: 0.2, v: 90, invers: true, neig: 2}
+  - {km: 0.6, punkt: "Asig", sym: "←", neig: 2}
+  - {km: 0.9, v: 100, invers: true, neig: 2}
+  - {km: 1.4, bf: "Bft Frankfurt H/T", neig: 2}
+  - {km: 1.7, sym: "¥"}
+  - {km: 2.0, punkt: "Bksig Ri H"}
+  - {km: 2.2, bf: "Abzw F-Kleyerstr"}
+  - {km: 2.3, sym: "¥"}
+  - {km: 3.0, v: 120}
+  - {km: 3.6, punkt: "Esig"}
+  - {km: 4.3, bf: "F-Griesheim"}
+  - {km: 4.9, punkt: "Asig", v: 100}
+  - {km: 5.2, v: 120, sym: "¥"}
+  - {km: 6.2, punkt: "Bksig"}
+  - {km: 7.1, bf: "F-Nied Hp"}
+  - {km: 7.2, punkt: "Bksig", v: 100}
+  - {km: 8.2, punkt: "Esig"}
+  - {km: 9.1, bf: "F-Höchst"}
+  - {km: 9.3, punkt: "Zsig", v: 90}
+  - {km: 10.4, bf: "Bft F-Höchst Farbwerke"}
+  - {km: 10.6, punkt: "Asig"}
+  - {km: 10.9, v: 100, sym: "¥"}
+  - {km: 11.5, v: 160}
+  - {km: 11.9, bf: "F-Sindlingen Hp"}
+  - {km: 12.2, punkt: "Bksig"}
+  - {km: 14.5, punkt: "Esig"}
+  - {km: 14.9, bf: "Hattersheim (Main)"}
+  - {km: 15.5, punkt: "Asig"}
+  - {km: 15.6, sym: "¥"}
+  - {km: 18.6, bf: "Bk Eddersheim Hp"}
+  - {km: 18.9, punkt: "Bksig"}
+  - {km: 21.1, punkt: "Esig"}
+  - {km: 21.8, bf: "Flörsheim (Main)"}
+  - {km: 22.2, punkt: "Asig"}
+  - {km: 22.4, sym: "¥"}
+  - {km: 23.8, bf: "<Awanst Shell>"}
+  - {km: 24.5, punkt: "Sbk 732"}
+  - {km: 25.1, bf: "<Awanst Taubertsmühle>"}
+  - {km: 27.8, punkt: "Esig"}
+  - {km: 28.4, bf: "Hochheim (Main)"}
+  - {km: 29.0, punkt: "Asig"}
+  - {km: 29.2, sym: "¥"}
+  - {km: 30.4, punkt: "Bksig"}
+  - {km: 30.6, bf: "Abzw Kostheim", v: 100}
+  - {km: 30.7, v: 140}
+  - {km: 30.8, sym: "¥"}
+  - {km: 31.3, punkt: "Bvsig, Sbk 171", sym: "▽"}
+  - {km: 31.8, punkt: "Evsig, Sbk A175", sym: "▽"}
+  - {km: 32.3, punkt: "Zvsig, Esig", sym: "▽"}
+  - {km: 32.4, v: 100}
+  - {km: 32.9, punkt: "Avsig, Zsig", sym: "▽"}
+  - {km: 33.3, v: 90}
+  - {km: 33.4, bf: "Mainz-Kastel"}
+  - {km: 33.7, punkt: "Bvsig, Asig", sym: "▽"}
+  - {km: 33.8, v: 110}
+  - {km: 33.9, sym: "¥"}
+  - {km: 34.1, punkt: "Sbk 179"}
+  - {km: 35.8, punkt: "Esig Wiesbaden Ost"}
+  - {km: 36.2, bf: "Bft Wi-Ost Gbf B", neig: 1}
+  - {km: 36.9, punkt: "Zsig", neig: 1}
+  - {km: 37.6, bf: "Wiesbaden Ost", neig: 1}
+  - {km: 37.8, punkt: "Asig", v: 100}
+  - {km: 38.1, sym: "¥"}
+  - {km: 38.7, punkt: "Bvsig, Bksig", sym: "▽"}
+  - {km: 39.5, punkt: "Bksig"}
+  - {km: 40.4, punkt: "Esig", sym: "⊢"}
+  - {km: 40.7, v: 40, invers: true}
+  - {km: 40.8, bf: "Wiesbaden Hbf"}
